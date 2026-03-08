@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="geo">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>8 March</title>
+
+<style>
+
+html,body{
+margin:0;
+padding:0;
+background:black;
+overflow:hidden;
+font-family:Arial;
+color:white;
+width:100%;
+height:100%;
+}
+
+#scene{
+position:fixed;
+width:100vh;
+height:100vw;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%) rotate(90deg);
+transform-origin:center;
+}
+
+canvas{
+position:absolute;
+top:0;
+left:0;
+}
+
+#center{
+position:fixed;
+top:50%;
+left:50%;
+width:100vw;
+height:100vh;
+background:black;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+transform:translate(-50%,-50%) rotate(-90deg);
+transform-origin:center;
+text-align:center;
+z-index:20;
+padding-top:20px;
+}
+
+#rotate{
+font-size:50px;
+animation:phone 1.6s ease-in-out infinite;
+}
+
+@keyframes phone{
+0%{transform:rotate(0deg)}
+50%{transform:rotate(90deg)}
+100%{transform:rotate(0deg)}
+}
+
+#text{
+font-size:26px;
+margin-top:20px;
+line-height:1.3;
+}
+
+#heartText{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+font-size:18px;
+opacity:0;
+transition:opacity 2s;
+pointer-events:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="scene">
+
+<canvas id="bg"></canvas>
+<canvas id="fx"></canvas>
+
+<div id="center">
+<div id="rotate">📱</div>
+
+<div id="text">
+ტელეფონი 90°-ით<br>
+გადაატრიალე
+</div>
+
+</div>
+
+<div id="heartText">
+იყავი ყოველთვის <br>ბედნიერი 💐
+</div>
+
+</div>
+
+<script>
+
+const bg=document.getElementById("bg")
+const ctx=bg.getContext("2d")
+
+const fx=document.getElementById("fx")
+const fctx=fx.getContext("2d")
+
+function resize(){
+
+bg.width=fx.width=window.innerHeight
+bg.height=fx.height=window.innerWidth
+
+}
+
+resize()
+
+const columns=Math.floor(bg.width/80)
+const drops=[]
+
+for(let i=0;i<columns;i++){
+drops[i]=Math.random()*bg.height
+}
+
+function rain(){
+
+ctx.fillStyle="rgba(0,0,0,0.06)"
+ctx.fillRect(0,0,bg.width,bg.height)
+
+ctx.textAlign="center"
+ctx.font="26px Arial"
+ctx.shadowBlur=10
+ctx.shadowColor="rgba(255,150,200,0.9)"
+
+for(let i=0;i<drops.length;i++){
+
+let y=drops[i]
+let x=i*80+40
+
+ctx.fillStyle="rgba(255,150,200,0.9)"
+
+ctx.fillText("8",x,y)
+ctx.fillText("მ",x,y+26)
+ctx.fillText("ა",x,y+52)
+ctx.fillText("რ",x,y+78)
+ctx.fillText("ტ",x,y+104)
+ctx.fillText("ი",x,y+130)
+
+drops[i]+=2.6
+
+if(drops[i]>bg.height+120){
+drops[i]=-120
+}
+
+}
+
+requestAnimationFrame(rain)
+
+}
+
+rain()
+
+let particles=[]
+
+function morph(text){
+
+let off=document.createElement("canvas")
+let offCtx=off.getContext("2d")
+
+off.width=fx.width
+off.height=fx.height
+
+offCtx.fillStyle="white"
+
+/* размеры текста */
+if(text=="3" || text=="2" || text=="1"){
+offCtx.font="bold 170px Arial"
+}
+else if(text=="💐"){
+offCtx.font="bold 150px Arial"
+}
+else if(text=="გილოცავთ 8 მარტს!"){
+offCtx.font="bold 90px Arial"
+}
+else if(text=="ყვავილივით \nაყვავდი"){
+offCtx.font="bold 85px Arial"
+}
+else{
+offCtx.font="bold 120px Arial"
+}
+
+offCtx.textAlign="center"
+
+let lines=text.split("\n")
+
+lines.forEach((line,i)=>{
+offCtx.fillText(line,off.width/2,off.height/2+(i*120))
+})
+
+let data=offCtx.getImageData(0,0,off.width,off.height)
+
+let targets=[]
+
+for(let y=0;y<data.height;y+=6){
+for(let x=0;x<data.width;x+=6){
+
+let i=(y*data.width+x)*4
+
+if(data.data[i+3]>150){
+targets.push({x:x,y:y})
+}
+
+}
+}
+
+particles.splice(targets.length)
+
+while(particles.length<targets.length){
+
+particles.push({
+x:Math.random()*fx.width,
+y:Math.random()*fx.height,
+tx:0,
+ty:0
+})
+
+}
+
+targets.forEach((t,i)=>{
+particles[i].tx=t.x
+particles[i].ty=t.y
+})
+
+}
+
+function draw(){
+
+fctx.clearRect(0,0,fx.width,fx.height)
+
+particles.forEach(p=>{
+
+p.x+=(p.tx-p.x)*0.03
+p.y+=(p.ty-p.y)*0.03
+
+fctx.fillStyle="pink"
+fctx.fillRect(p.x,p.y,2,2)
+
+})
+
+requestAnimationFrame(draw)
+
+}
+
+draw()
+
+function heart(){
+
+let targets=[]
+
+for(let t=0;t<Math.PI*2;t+=0.05){
+
+let x=16*Math.pow(Math.sin(t),3)
+let y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)
+
+targets.push({
+x:fx.width/2+x*10,
+y:fx.height/2-y*10
+})
+
+}
+
+particles.splice(targets.length)
+
+targets.forEach((p,i)=>{
+
+if(!particles[i]){
+particles[i]={x:Math.random()*fx.width,y:Math.random()*fx.height}
+}
+
+particles[i].tx=p.x
+particles[i].ty=p.y
+
+})
+
+}
+
+setTimeout(()=>{
+document.getElementById("center").style.display="none"
+morph("3")
+},4000)
+
+setTimeout(()=>morph("2"),6000)
+setTimeout(()=>morph("1"),8000)
+setTimeout(()=>morph("გილოცავთ \n8 მარტს!"),11000)
+setTimeout(()=>morph("ყვავილივით \nაყვავდი"),15000)
+setTimeout(()=>morph("💐"),20000)
+setTimeout(()=>morph("08.03.2026"),24000)
+
+setTimeout(()=>{
+heart()
+setTimeout(()=>{
+document.getElementById("heartText").style.opacity=1
+},3000)
+},28000)
+
+</script>
+
+</body>
+</html>
